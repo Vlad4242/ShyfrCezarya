@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Шифр Цезаря (ідз)</title>
+</head>
+<body>
+    <h1>Шифр Цезаря</h1>
+
+    <p>Кодування та декодування повідомлень</p>
+
+    <h2>Шифрування</h2>
+
+    <label for="encodeText">Введіть текст для шифрування:</label><br>
+    <textarea id="encodeText" rows="5" cols="50" placeholder="Наприклад: Привіт світ"></textarea><br><br>
+
+    <label for="encodeKey">Ключ зсуву (1-25):</label><br>
+    <input type="number" id="encodeKey" min="1" max="25" value="3"><br><br>
+
+    <button onclick="encode()">Зашифрувати</button><br><br>
+
+    <div id="encodeResult" style="display: none;">
+    <strong>Зашифрований текст:</strong><br>
+    <p id="encodeOutput"></p>
+    <button onclick="copyToClipboard('encodeOutput')">Копіювати</button>
+    </div>
+    
+    
+    <h2>Дешифрування</h2>
+    
+    <label for="decodeText">Введіть зашифрований текст:</label><br>
+    <textarea id="decodeText" rows="5" cols="50" placeholder="Наприклад: Сулезлш дерш"></textarea><br><br>
+
+    <label for="decodeKey">Ключ зсуву (1-25):</label><br>
+    <input type="number" id="decodeKey" min="1" max="25" value="3"><br><br>
+
+    <button onclick="decode()">Розшифрувати</button><br><br>
+
+    <div id="decodeResult" style="display: none;">
+    <strong>Розшифрований текст:</strong><br>
+    <p id="decodeOutput"></p>
+    <button onclick="copyToClipboard('decodeOutput')">Копіювати</button>
+    </div>
+    
+    
+    <p><strong>Як це працює:</strong> Шифр Цезаря зсуває кожну літеру на задану кількість позицій в алфавіті. Наприклад, з ключем 3: А = Г, Б = Д, В = Е і т.д.</p>
+    <p>(25- максимальний зсув бо в англійській мові остання літера Z-25кодування)</p>
+
+    <script>
+        class CaesarCipher {
+            constructor() {
+                this.ukrainianAlphabet = 'АБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯ';
+                this.englishAlphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            }
+            
+            shiftChar(char, shift, alphabet) {
+                const isUpper = char === char.toUpperCase();
+                const upperChar = char.toUpperCase();
+                
+                const index = alphabet.indexOf(upperChar);
+                if (index === -1) return char;
+                
+                const newIndex = (index + shift + alphabet.length) % alphabet.length;
+                const newChar = alphabet[newIndex];
+                
+                return isUpper ? newChar : newChar.toLowerCase();
+            }
+            
+            processText(text, shift, isEncode) {
+                const actualShift = isEncode ? shift : -shift;
+                let result = '';
+                
+                for (let char of text) {
+                    if (this.ukrainianAlphabet.includes(char.toUpperCase())) {
+                        result += this.shiftChar(char, actualShift, this.ukrainianAlphabet);
+                    } else if (this.englishAlphabet.includes(char.toUpperCase())) {
+                        result += this.shiftChar(char, actualShift, this.englishAlphabet);
+                    } else {
+                        result += char;
+                    }
+                }
+                
+                return result;
+            }
+            
+            encode(text, key) {
+                return this.processText(text, key, true);
+            }
+            
+            decode(text, key) {
+                return this.processText(text, key, false);
+            }
+        }
+        
+        const cipher = new CaesarCipher();
+        
+        function encode() {
+            const text = document.getElementById('encodeText').value;
+            const key = parseInt(document.getElementById('encodeKey').value);
+            
+            if (!text) {
+                alert('Будь ласка, введіть текст для шифрування!');
+                return;
+            }
+            
+            if (!key || key < 1 || key > 25) {
+                alert('Будь ласка, введіть ключ від 1 до 25!');
+                return;
+            }
+            
+            const result = cipher.encode(text, key);
+            document.getElementById('encodeOutput').textContent = result;
+            document.getElementById('encodeResult').style.display = 'block';
+        }
+        
+        function decode() {
+            const text = document.getElementById('decodeText').value;
+            const key = parseInt(document.getElementById('decodeKey').value);
+            
+            if (!text) {
+                alert('Будь ласка, введіть текст для розшифрування!');
+                return;
+            }
+            
+            if (!key || key < 1 || key > 25) {
+                alert('Будь ласка, введіть ключ від 1 до 25!');
+                return;
+            }
+            
+            const result = cipher.decode(text, key);
+            document.getElementById('decodeOutput').textContent = result;
+            document.getElementById('decodeResult').style.display = 'block';
+        }
+        
+        function copyToClipboard(elementId) {
+            const text = document.getElementById(elementId).textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Текст скопійовано!');
+            });
+        }
+    </script>
+</body>
+</html>
